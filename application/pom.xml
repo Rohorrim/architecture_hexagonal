@@ -38,6 +38,16 @@
         </dependency>
         <dependency>
             <groupId>com.wgt.imt</groupId>
+            <artifactId>architecture-adapters-in-mcp</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-starter-logging</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.wgt.imt</groupId>
             <artifactId>architecture-adapters-out-bdd</artifactId>
             <exclusions>
                 <exclusion>
