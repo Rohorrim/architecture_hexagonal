@@ -24,6 +24,7 @@ class ArchitectureRulesTest {
     // Packages racines de chaque module Maven
     private static final String DOMAIN = "com.wgt.imt.architecture.business..";
     private static final String REST = "com.wgt.imt.architecture.rest..";
+    private static final String MCP = "com.wgt.imt.architecture.mcp..";
     private static final String LISTENERS = "com.wgt.imt.architecture.listeners..";
     private static final String BDD = "com.wgt.imt.architecture.bdd..";
     private static final String WRITERS = "com.wgt.imt.architecture.writers..";
@@ -42,7 +43,7 @@ class ArchitectureRulesTest {
     @ArchTest
     static final ArchRule domain_ne_connait_aucun_adaptateur =
             noClasses().that().resideInAPackage(DOMAIN)
-                    .should().dependOnClassesThat().resideInAnyPackage(REST, LISTENERS, BDD, WRITERS)
+                    .should().dependOnClassesThat().resideInAnyPackage(REST, MCP, LISTENERS, BDD, WRITERS)
                     .because("les dépendances pointent toujours vers le domain, jamais depuis lui");
 
     @ArchTest
@@ -60,14 +61,14 @@ class ArchitectureRulesTest {
 
     @ArchTest
     static final ArchRule adaptateurs_in_ne_dependent_pas_des_adaptateurs_out =
-            noClasses().that().resideInAnyPackage(REST, LISTENERS)
+            noClasses().that().resideInAnyPackage(REST, MCP, LISTENERS)
                     .should().dependOnClassesThat().resideInAnyPackage(BDD, WRITERS)
                     .because("un adaptateur IN passe par les services du domain, jamais par une implémentation OUT");
 
     @ArchTest
     static final ArchRule adaptateurs_out_ne_dependent_pas_des_adaptateurs_in =
             noClasses().that().resideInAnyPackage(BDD, WRITERS)
-                    .should().dependOnClassesThat().resideInAnyPackage(REST, LISTENERS)
+                    .should().dependOnClassesThat().resideInAnyPackage(REST, MCP, LISTENERS)
                     .because("la persistance et la publication d'événements ne savent pas qui les appelle");
 
     // ------------------------------------------------------------------------------------------
@@ -75,9 +76,15 @@ class ArchitectureRulesTest {
     // ------------------------------------------------------------------------------------------
 
     @ArchTest
-    static final ArchRule rest_ne_depend_pas_des_listeners =
+    static final ArchRule rest_ne_depend_ni_du_mcp_ni_des_listeners =
             noClasses().that().resideInAPackage(REST)
-                    .should().dependOnClassesThat().resideInAPackage(LISTENERS)
+                    .should().dependOnClassesThat().resideInAnyPackage(MCP, LISTENERS)
+                    .because("chaque adaptateur IN est une porte d'entrée autonome vers le domain");
+
+    @ArchTest
+    static final ArchRule mcp_ne_depend_pas_de_rest_ni_des_listeners =
+            noClasses().that().resideInAPackage(MCP)
+                    .should().dependOnClassesThat().resideInAnyPackage(REST, LISTENERS)
                     .because("chaque adaptateur IN est une porte d'entrée autonome vers le domain");
 
     @ArchTest
@@ -97,8 +104,8 @@ class ArchitectureRulesTest {
                     .because("MongoDB est un détail d'implémentation de adapters-out-bdd");
 
     @ArchTest
-    static final ArchRule seul_l_adaptateur_rest_connait_spring_web =
-            noClasses().that().resideOutsideOfPackage(REST)
+    static final ArchRule seuls_les_adaptateurs_rest_et_mcp_connaissent_spring_web =
+            noClasses().that().resideOutsideOfPackages(REST, MCP)
                     .should().dependOnClassesThat().resideInAnyPackage("org.springframework.web..", "jakarta.servlet..")
-                    .because("HTTP est un détail d'implémentation de adapters-in-rest");
+                    .because("HTTP est un détail d'implémentation des adaptateurs REST et MCP");
 }

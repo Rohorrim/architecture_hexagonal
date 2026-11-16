@@ -17,7 +17,7 @@ universitaire sur l'architecture logicielle** à l'IMT.
 
 Ce projet démontre une **Architecture Hexagonale** (Ports & Adapters) complète avec :
 
-- **6 modules Maven** indépendants
+- **7 modules Maven** indépendants
 - **Domain framework-agnostic** (sans Spring)
 - **Séparation stricte** des responsabilités
 - Application des principes **SOLID**
@@ -43,19 +43,21 @@ Ce projet démontre une **Architecture Hexagonale** (Ports & Adapters) complète
 - 📦 **Multi-modules Maven** : Séparation stricte
 - 🔌 **Ports & Adapters** : Interfaces pour le découplage
 - 📡 **Événements asynchrones** : Pattern Observer avec Spring Events
+- 🤖 **Serveur MCP** : le domaine consultable par un agent LLM (Spring AI)
 - 🛡️ **Tests d'architecture ArchUnit** : les règles de dépendances sont vérifiées à chaque `mvn test`
 
 ---
 
 ## 🏗️ Architecture Hexagonale
 
-### Structure Modulaire (6 modules)
+### Structure Modulaire (7 modules)
 
 ```
 architecture/
 ├── domain/                      🎯 Cœur métier (PAS de Spring)
 ├── adapters-in-rest/            🔌 API REST (Adaptateur primaire)
 ├── adapters-in-listeners/       📡 Event Listeners (Adaptateur primaire)
+├── adapters-in-mcp/             🤖 Serveur MCP pour agents LLM (Adaptateur primaire)
 ├── adapters-out-bdd/            💾 Persistance MongoDB (Adaptateur secondaire)
 ├── adapters-out-writers/        📤 Publication événements (Adaptateur secondaire)
 └── application/                 🚀 Composition & Démarrage Spring Boot
@@ -125,6 +127,14 @@ Adapters-IN ──────┐
 
 - `MouvementCompteEventListener` : Ajoute chaque mouvement à l'historique
 - `AgiosEventListener` : Applique les agios uniquement pour un mouvement utilisateur
+
+### 🤖 `adapters-in-mcp` - Serveur MCP
+
+**Responsabilité** : Expose le domaine à un agent LLM (Model Context Protocol, Spring AI), en lecture seule
+
+**Contient** : 4 outils (`GetAllClients`, `GetOneClient`, `GetAllComptes`, `GetOneCompte`) et le prompt `analyse-client`
+
+**Dépend de** : `domain` uniquement — voir [`adapters-in-mcp/README.md`](adapters-in-mcp/README.md)
 
 ### 💾 `adapters-out-bdd` - Persistance MongoDB
 
@@ -343,6 +353,7 @@ public class ControllerConfiguration {
 
 4. **Accéder à l'application**
     - API REST : `http://localhost:8080/api/imt/v1`
+    - Serveur MCP : `http://localhost:8080/mcp`
     - MongoDB : `localhost:27017`
 
 Détails et dépannage : page *Installation* du wiki.
@@ -360,7 +371,7 @@ Une collection Postman est disponible dans `externals/postman/`.
 - **Architecture Hexagonale** : Description détaillée des modules et flux
 - **Règles d'Architecture** : Les règles strictes à respecter et les tests ArchUnit qui les vérifient
 - **Design Patterns** : Chain of Responsibility, Observer, etc.
-- **API REST** : Documentation des endpoints
+- **API REST** et **MCP** : Documentation des deux portes d'entrée
 - **Technologies**, **Tests**, **Installation**
 
 ---
